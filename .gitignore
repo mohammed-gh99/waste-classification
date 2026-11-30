@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.venv-pytorch/
+
+# Datasets
+dataset-resized/
+data/
+datasets/
+
+# Environment variables
+.env
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignore experimental checkpoints
+models/*.pth
+
+# Keep selected models
+!models/baseline_best.pth
+!models/class_weights_best.pth
