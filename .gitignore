@@ -28,3 +28,5 @@ models/*.pth
 # Keep selected models
 !models/baseline_best.pth
 !models/class_weights_best.pth
+# Generated training outputs
+results/training_runs/

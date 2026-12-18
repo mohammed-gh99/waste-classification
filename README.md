@@ -562,7 +562,7 @@ The local invocation sends a direct Lambda event. Replace the example image URL 
 
 ## 📁 Repository Structure
 
-~~~text
+```text
 waste-classification/
 │
 ├── models/
@@ -576,37 +576,154 @@ waste-classification/
 │   ├── waste_classifier_mobilenet_v2.onnx
 │   └── waste_classifier_mobilenet_v2.onnx.data
 │
+├── results/
+│   └── training_runs/
+├── train.py
+├── requirements.txt
 ├── waste_classification.ipynb
 ├── .gitattributes
 ├── .gitignore
 └── README.md
-~~~
+```
 
 ### Files and Artifacts
 
-- **waste_classification.ipynb** — notebook containing the model development workflow, experiments, training, validation, and test evaluation.
-- **baseline_best.pth** — selected baseline PyTorch checkpoint.
-- **class_weights_best.pth** — selected PyTorch checkpoint trained with class weights.
-- **waste_classifier_mobilenet_v2.onnx** and **.onnx.data** — exported model graph and external tensor weights used by the deployment image.
-- **lambda_function.py** — Lambda inference handler.
-- **Dockerfile** — container definition for AWS Lambda.
-- **publish.sh** — ECR image build/tag/push script.
+- **train.py** — standalone training script for the MobileNetV2 classifier.
+- **requirements.txt** — training dependencies.
+- **waste_classification.ipynb** — original notebook containing experiments and model development.
+- **baseline_best.pth** — baseline PyTorch checkpoint.
+- **class_weights_best.pth** — selected checkpoint trained using class weights.
+- **ONNX files** — exported model graph and external tensor weights.
+- **lambda_function.py** — AWS Lambda inference handler.
+- **Dockerfile** — Lambda container configuration.
+- **publish.sh** — ECR publishing script.
 - **invoke.py** — direct Lambda invocation test.
 - **test.py** — API Gateway HTTP test.
-- **.gitattributes** — marks ONNX artifacts as binary files.
-- **.gitignore** — excludes datasets, virtual environments, notebook checkpoints, and experimental model checkpoints.
+- **results/training_runs/** — generated training checkpoints, history, and metadata.
 
-The full dataset and experimental .pth checkpoints are intentionally excluded from version control. Only the selected checkpoints and deployment artifacts are included.
+The dataset and experimental checkpoints are excluded from version control.
+
+---
 
 ## ♻️ Reproducing the Training
 
-1. Clone the repository.
-2. Download the TrashNet dataset from the linked source and prepare the local dataset directory expected by the notebook.
-3. Install the Python dependencies used by the notebook: PyTorch, TorchVision, NumPy, scikit-learn, Matplotlib, Pillow, and Jupyter.
-4. Open waste_classification.ipynb and run the cells in order.
-5. Use the saved selected checkpoint for inference or model export.
+The project provides two approaches:
 
-The notebook is the primary source for the exact training and evaluation workflow. Dataset files and experimental checkpoints are not stored in this repository.
+- **Jupyter Notebook:** the original experiments and model development workflow.
+- **train.py:** a standalone script for training the selected configuration.
+
+### 1. Prepare the Dataset
+
+Download and extract the TrashNet dataset.
+
+Expected structure:
+
+```text
+dataset-resized/
+├── cardboard/
+├── glass/
+├── metal/
+├── paper/
+├── plastic/
+└── trash/
+```
+
+Default dataset location:
+
+```text
+~/Desktop/ML-Projects/dataset-resized
+```
+
+To use a different location in Git Bash:
+
+```bash
+export WASTE_DATA_DIR="/path/to/dataset-resized"
+```
+
+### 2. Install Dependencies
+
+Install PyTorch and TorchVision separately according to your hardware.
+
+Example for CUDA 12.6:
+
+```bash
+python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+```
+
+Install the remaining dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Run Training
+
+From the repository root:
+
+```bash
+python train.py
+```
+
+The training script:
+
+1. Loads the dataset using ImageFolder.
+2. Creates stratified 70/15/15 splits using random state 42.
+3. Calculates class weights from the training set only.
+4. Loads pretrained MobileNetV2.
+5. Freezes the pretrained feature extractor.
+6. Trains the custom classification head using weighted cross-entropy.
+7. Evaluates validation performance after every epoch.
+8. Saves the checkpoint with the best validation accuracy.
+9. Evaluates the selected checkpoint on the held-out test set.
+
+### 4. Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Architecture | MobileNetV2 |
+| Pretrained weights | ImageNet |
+| Feature extractor | Frozen |
+| Input size | 224 × 224 |
+| Batch size | 32 |
+| Optimizer | Adam |
+| Learning rate | 0.001 |
+| Hidden layer | 100 |
+| Dropout | 0.2 |
+| Loss function | Weighted Cross Entropy |
+| Epochs | 50 |
+| Training split | 70% |
+| Validation split | 15% |
+| Test split | 15% |
+| Random state | 42 |
+
+Class weights are calculated dynamically using the training-set distribution. WeightedRandomSampler is not used in the selected configuration.
+
+### 5. Training Outputs
+
+Each run creates a separate timestamped directory:
+
+```text
+results/
+└── training_runs/
+    └── run_<timestamp>/
+        ├── best_model.pth
+        ├── training_history.csv
+        └── training_metadata.json
+```
+
+- **best_model.pth** — checkpoint with the best validation accuracy.
+- **training_history.csv** — training and validation metrics for each epoch.
+- **training_metadata.json** — model configuration, class weights, dataset path, and validation results.
+
+Existing selected checkpoints and ONNX deployment artifacts are not overwritten.
+
+### Reproducibility Note
+
+The standalone script implements the selected training configuration documented in this project. Exact checkpoint reproduction is not guaranteed because results may vary depending on software versions, hardware, and random operations.
+
+The original notebook remains available as the record of the model development experiments.
+
+
 
 ## ⚠️ Limitations and Notes
 
