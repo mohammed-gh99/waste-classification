@@ -30,3 +30,26 @@ models/*.pth
 !models/class_weights_best.pth
 # Generated training outputs
 results/training_runs/
+
+# Local README draft
+/README_FINAL.md
+
+# Local error-handling backup
+/waste-classification-error-handling-backup/
+
+# Temporary AWS response captures
+/models/lambda-*-metadata.json
+/models/lambda-*-response.json
+
+# Local README draft
+/README_FINAL.md
+
+# Local error-handling backup
+/waste-classification-error-handling-backup/
+
+# Temporary AWS response captures
+/models/lambda-*-metadata.json
+/models/lambda-*-response.json
+
+# Generated notebook experiments
+/models/experiments/

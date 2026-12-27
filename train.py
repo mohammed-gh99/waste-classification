@@ -12,7 +12,7 @@ import torch.optim as optim
 import torchvision.models as models
 
 from torchvision.models import MobileNet_V2_Weights
-from torchvision import transforms
+from models.preprocessing import get_torch_transform
 from torchvision.datasets import ImageFolder
 from torch.utils.data import DataLoader, Subset
 
@@ -91,31 +91,8 @@ device = torch.device(
 # 4. Image Transformations
 # ============================================================
 
-IMAGENET_MEAN = [0.485, 0.456, 0.406]
-IMAGENET_STD = [0.229, 0.224, 0.225]
-
-
 def get_transforms():
-
-    return transforms.Compose([
-
-        transforms.Resize(224),
-
-        transforms.Pad(
-            padding=(0, 37, 0, 38),
-            fill=(255, 255, 255)
-        ),
-
-        transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
-
-        transforms.ToTensor(),
-
-        transforms.Normalize(
-            mean=IMAGENET_MEAN,
-            std=IMAGENET_STD
-        )
-
-    ])
+    return get_torch_transform()
 
 
 # ============================================================
